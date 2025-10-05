@@ -177,8 +177,10 @@ const PaymentDashboard = ({ user }) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-[#1a2f4b]">Feb 12</div>
-                  <p className="text-xs text-gray-500 mt-1">Spectrum Internet</p>
+                  <div className="text-2xl font-bold text-[#1a2f4b]">
+                    {dashboardMetrics.next_due_date ? formatDate(dashboardMetrics.next_due_date) : 'No bills due'}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">Next payment due</p>
                 </CardContent>
               </Card>
 
