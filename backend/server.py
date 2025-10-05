@@ -95,7 +95,7 @@ class Bill(BaseModel):
     created_at: datetime
 
 class PaymentMethodCreate(BaseModel):
-    type: str = Field(..., regex="^(credit_card|bank_account|bitcoin)$")
+    type: str = Field(..., pattern="^(credit_card|bank_account|bitcoin)$")
     card_number: Optional[str] = None
     expiry_month: Optional[int] = None
     expiry_year: Optional[int] = None
