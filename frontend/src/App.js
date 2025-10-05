@@ -12,7 +12,6 @@ import { Toaster } from "./components/ui/toaster";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
 const LandingPage = ({ 
-  user, 
   onLoginClick, 
   onPayBillClick, 
   onGetStartedClick, 
