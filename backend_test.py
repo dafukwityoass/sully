@@ -456,7 +456,7 @@ class PaymentusAPITester:
         self.auth_token = None
         
         success, response, error = self.make_request("GET", "/bills")
-        if not success and "401" in str(error):
+        if not success and ("403" in str(error) or "401" in str(error)):
             self.log_result("authentication", "Unauthorized Access Prevention", True)
         else:
             self.log_result("authentication", "Unauthorized Access Prevention", False, "Should block unauthorized access")
