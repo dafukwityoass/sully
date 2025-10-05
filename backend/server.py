@@ -33,8 +33,10 @@ SECRET_KEY = os.environ.get("JWT_SECRET", secrets.token_urlsafe(32))
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30 * 24  # 30 days
 
-# Stripe configuration
-stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "sk_test_placeholder")
+# Stripe configuration with emergentintegrations
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+
+stripe_api_key = os.environ.get("STRIPE_API_KEY", "sk_test_emergent")
 
 # Create FastAPI app
 app = FastAPI(title="Paymentus Clone API", version="1.0.0")
