@@ -176,7 +176,7 @@ class PaymentusAPITester:
         success, response, error = self.make_request("GET", "/auth/me")
         if success:
             data = response.json()
-            if data.get("email") == "sarah.johnson@example.com":
+            if data.get("email") == unique_email:
                 self.log_result("authentication", "Protected Endpoint Access", True)
             else:
                 self.log_result("authentication", "Protected Endpoint Access", False, "Incorrect user data")
