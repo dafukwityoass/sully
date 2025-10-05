@@ -36,25 +36,23 @@ const LandingPage = ({
   );
 };
 
-function App() {
-  const [user, setUser] = useState(null);
+const AppContent = () => {
+  const { user, isAuthenticated } = useAuth();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isPayBillModalOpen, setIsPayBillModalOpen] = useState(false);
   const [currentView, setCurrentView] = useState('landing'); // 'landing' or 'dashboard'
 
-  const handleLogin = (userData) => {
-    setUser(userData);
-    setCurrentView('dashboard');
-    setIsLoginModalOpen(false);
-  };
-
-  const handleLogout = () => {
-    setUser(null);
-    setCurrentView('landing');
-  };
+  // Update view based on authentication status
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      setCurrentView('dashboard');
+    } else {
+      setCurrentView('landing');
+    }
+  }, [isAuthenticated]);
 
   const handleGetStarted = () => {
-    if (user) {
+    if (isAuthenticated) {
       setCurrentView('dashboard');
     } else {
       setIsLoginModalOpen(true);
@@ -87,7 +85,6 @@ function App() {
             element={
               currentView === 'landing' ? (
                 <LandingPage
-                  user={user}
                   onLoginClick={() => setIsLoginModalOpen(true)}
                   onPayBillClick={handlePayBillClick}
                   onGetStartedClick={handleGetStarted}
@@ -98,7 +95,6 @@ function App() {
               ) : (
                 <PaymentDashboard 
                   user={user} 
-                  onLogout={handleLogout} 
                 />
               )
             } 
@@ -110,17 +106,23 @@ function App() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
-        onLogin={handleLogin}
       />
 
       <PayBillModal
         isOpen={isPayBillModalOpen}
         onClose={() => setIsPayBillModalOpen(false)}
-        user={user}
       />
 
       <Toaster />
     </div>
+  );
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 
