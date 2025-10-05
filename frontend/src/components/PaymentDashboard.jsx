@@ -207,7 +207,7 @@ const PaymentDashboard = ({ user }) => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold text-[#1a2f4b]">{userPaymentMethods.length}</div>
+                  <div className="text-2xl font-bold text-[#1a2f4b]">{dashboardMetrics.method_count}</div>
                   <p className="text-xs text-gray-500 mt-1">Active payment methods</p>
                 </CardContent>
               </Card>
