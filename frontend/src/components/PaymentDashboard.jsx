@@ -219,28 +219,39 @@ const PaymentDashboard = ({ user }) => {
                 <CardTitle>Upcoming Bills</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {userBills.filter(bill => bill.status === 'pending').slice(0, 3).map((bill) => (
-                    <div key={bill.id} className="flex items-center justify-between p-4 border rounded-lg">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                          <CreditCard className="w-6 h-6 text-blue-600" />
+                {loading ? (
+                  <div className="flex justify-center items-center py-8">
+                    <Loader2 className="w-8 h-8 animate-spin" />
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {bills.filter(bill => bill.status === 'pending').slice(0, 3).map((bill) => (
+                      <div key={bill.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <CreditCard className="w-6 h-6 text-blue-600" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-gray-800">{bill.biller_name}</h4>
+                            <p className="text-sm text-gray-600">{bill.description}</p>
+                            <p className="text-xs text-gray-500">Due: {formatDate(bill.due_date)}</p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-medium text-gray-800">{bill.billerName}</h4>
-                          <p className="text-sm text-gray-600">{bill.description}</p>
-                          <p className="text-xs text-gray-500">Due: {formatDate(bill.dueDate)}</p>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold text-gray-800">{formatCurrency(bill.amount)}</div>
+                          <Button size="sm" className="mt-2" onClick={() => handlePayBill(bill)}>
+                            Pay Now
+                          </Button>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-lg font-semibold text-gray-800">{formatCurrency(bill.amount)}</div>
-                        <Button size="sm" className="mt-2" onClick={() => handlePayBill(bill)}>
-                          Pay Now
-                        </Button>
+                    ))}
+                    {bills.filter(bill => bill.status === 'pending').length === 0 && (
+                      <div className="text-center py-8 text-gray-500">
+                        No pending bills found
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
