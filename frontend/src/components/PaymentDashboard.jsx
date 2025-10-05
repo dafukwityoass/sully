@@ -347,23 +347,43 @@ const PaymentDashboard = ({ user }) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {userTransactions.map((txn) => {
-                        const bill = mockBills.find(b => b.id === txn.billId);
-                        return (
-                          <tr key={txn.id} className="border-b hover:bg-gray-50">
-                            <td className="p-4 text-gray-800">{formatDate(txn.timestamp)}</td>
-                            <td className="p-4 text-gray-800">{bill?.billerName}</td>
-                            <td className="p-4 font-semibold text-gray-800">{formatCurrency(txn.amount)}</td>
-                            <td className="p-4 text-gray-600">{txn.paymentMethod}</td>
-                            <td className="p-4">
-                              <Badge className={getStatusColor(txn.status)}>
-                                {txn.status.toUpperCase()}
-                              </Badge>
-                            </td>
-                            <td className="p-4 text-sm text-gray-500 font-mono">{txn.confirmationNumber}</td>
-                          </tr>
-                        );
-                      })}
+                      {loading ? (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center">
+                            <Loader2 className="w-8 h-8 animate-spin mx-auto" />
+                          </td>
+                        </tr>
+                      ) : (
+                        transactions.map((txn) => {
+                          const bill = bills.find(b => b.id === txn.bill_id);
+                          const method = paymentMethods.find(pm => pm.id === txn.payment_method_id);
+                          return (
+                            <tr key={txn.id} className="border-b hover:bg-gray-50">
+                              <td className="p-4 text-gray-800">{formatDate(txn.timestamp)}</td>
+                              <td className="p-4 text-gray-800">{bill?.biller_name || 'Unknown'}</td>
+                              <td className="p-4 font-semibold text-gray-800">{formatCurrency(txn.amount)}</td>
+                              <td className="p-4 text-gray-600">
+                                {method?.type === 'credit_card' ? `****${method.last4}` : 
+                                 method?.type === 'bank_account' ? 'Bank Account' : 
+                                 method?.type || 'Unknown'}
+                              </td>
+                              <td className="p-4">
+                                <Badge className={getStatusColor(txn.status)}>
+                                  {txn.status.toUpperCase()}
+                                </Badge>
+                              </td>
+                              <td className="p-4 text-sm text-gray-500 font-mono">{txn.confirmation_number}</td>
+                            </tr>
+                          );
+                        })
+                      )}
+                      {!loading && transactions.length === 0 && (
+                        <tr>
+                          <td colSpan="6" className="p-8 text-center text-gray-500">
+                            No transactions found
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 </div>
