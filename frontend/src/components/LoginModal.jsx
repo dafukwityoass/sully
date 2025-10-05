@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
-const LoginModal = ({ isOpen, onClose, onLogin }) => {
+const LoginModal = ({ isOpen, onClose }) => {
+  const { login, register, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -16,7 +17,6 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
     name: '',
     phone: ''
   });
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -27,46 +27,35 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    // Mock authentication - check against mock users
-    const user = mockUsers.find(u => u.email === formData.email);
+    const result = await login({
+      email: formData.email,
+      password: formData.password
+    });
     
-    setTimeout(() => {
-      if (user) {
-        onLogin(user);
-        onClose();
-      } else {
-        alert('Invalid credentials. Try: john.doe@email.com or jane.smith@email.com');
-      }
-      setIsLoading(false);
-    }, 1000);
+    if (result.success) {
+      onClose();
+      setFormData({ email: '', password: '', name: '', phone: '' });
+    }
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    // Mock registration
-    setTimeout(() => {
-      const newUser = {
-        id: Date.now().toString(),
-        email: formData.email,
-        name: formData.name,
-        phone: formData.phone,
-        address: ""
-      };
-      
-      onLogin(newUser);
+    const result = await register({
+      email: formData.email,
+      password: formData.password,
+      name: formData.name,
+      phone: formData.phone
+    });
+    
+    if (result.success) {
       onClose();
-      setIsLoading(false);
-    }, 1000);
+      setFormData({ email: '', password: '', name: '', phone: '' });
+    }
   };
 
-  const handleQuickLogin = (userEmail) => {
-    const user = mockUsers.find(u => u.email === userEmail);
-    if (user) {
-      onLogin(user);
+  const handleQuickLogin = async (email, password) => {
+    const result = await login({ email, password });
+    if (result.success) {
       onClose();
     }
   };
