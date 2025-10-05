@@ -412,7 +412,7 @@ class PaymentusAPITester:
                 self.log_result("lightning", "Create Lightning Invoice", True)
                 
                 # Test Lightning payment verification
-                success, response, error = self.make_request("POST", "/lightning/verify", {"payment_hash": payment_hash})
+                success, response, error = self.make_request("POST", f"/lightning/verify?payment_hash={payment_hash}")
                 if success:
                     verify_data = response.json()
                     if verify_data.get("settled"):
