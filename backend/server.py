@@ -160,12 +160,6 @@ def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password):
-    # Handle bcrypt 72-byte limit by pre-hashing longer passwords
-    import hashlib
-    password_bytes = password.encode('utf-8')
-    if len(password_bytes) > 72:
-        # Pre-hash with SHA-512 for longer passwords
-        password = hashlib.sha512(password_bytes).hexdigest()
     return pwd_context.hash(password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
