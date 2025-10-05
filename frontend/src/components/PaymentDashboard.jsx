@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -12,9 +12,12 @@ import {
   Plus,
   Eye,
   Download,
-  Filter
+  Filter,
+  Loader2
 } from 'lucide-react';
-import { mockBills, mockTransactions, paymentMethods, dashboardMetrics } from '../data/mockData';
+import { useAuth } from '../contexts/AuthContext';
+import { billsAPI, paymentsAPI, paymentMethodsAPI, dashboardAPI } from '../services/api';
+import { useToast } from '../hooks/use-toast';
 
 const PaymentDashboard = ({ user, onLogout }) => {
   const [selectedBill, setSelectedBill] = useState(null);
