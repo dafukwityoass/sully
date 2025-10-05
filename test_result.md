@@ -389,7 +389,17 @@ metadata:
   run_ui: true
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "AML Risk Assessment System"
+    - "KYC Document Upload and Verification"
+    - "OFAC Sanctions Screening"
+    - "Plaid Banking Integration"
+    - "ACH Processing Templates"
+    - "Bank Account Verification"
+    - "Compliance Monitoring System"
+    - "Audit Trail Management"
+    - "Advanced Security Framework"
+    - "Enhanced Transaction Processing with Compliance"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
