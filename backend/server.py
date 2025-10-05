@@ -151,12 +151,6 @@ class LightningInvoice(BaseModel):
 
 # Helper functions
 def verify_password(plain_password, hashed_password):
-    # Handle bcrypt 72-byte limit by pre-hashing longer passwords
-    import hashlib
-    password_bytes = plain_password.encode('utf-8')
-    if len(password_bytes) > 72:
-        # Pre-hash with SHA-512 for longer passwords
-        plain_password = hashlib.sha512(password_bytes).hexdigest()
     return pwd_context.verify(plain_password, hashed_password)
 
 def get_password_hash(password):
