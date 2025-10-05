@@ -80,12 +80,44 @@ const PaymentDashboard = ({ user }) => {
     }
   };
 
-  const handlePayBill = (bill) => {
-    console.log('Processing payment for bill:', bill.id);
-    // Mock payment processing
-    setTimeout(() => {
-      alert(`Payment of ${formatCurrency(bill.amount)} for ${bill.billerName} has been processed successfully!`);
-    }, 1000);
+  const handlePayBill = async (bill) => {
+    try {
+      if (paymentMethods.length === 0) {
+        toast({
+          title: "No Payment Method",
+          description: "Please add a payment method first.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const defaultMethod = paymentMethods.find(pm => pm.is_default) || paymentMethods[0];
+      
+      const transaction = await paymentsAPI.processPayment({
+        bill_id: bill.id,
+        payment_method_id: defaultMethod.id,
+        amount: bill.amount
+      });
+      
+      toast({
+        title: "Payment Successful",
+        description: `Payment of ${formatCurrency(bill.amount)} for ${bill.biller_name} has been processed successfully!`,
+      });
+      
+      // Refresh data
+      await loadDashboardData();
+    } catch (error) {
+      console.error('Payment processing error:', error);
+      toast({
+        title: "Payment Failed",
+        description: "Unable to process payment. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
   };
 
   return (
