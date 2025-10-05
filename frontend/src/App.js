@@ -9,6 +9,7 @@ import PaymentDashboard from "./components/PaymentDashboard";
 import LoginModal from "./components/LoginModal";
 import PayBillModal from "./components/PayBillModal";
 import { Toaster } from "./components/ui/toaster";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
 const LandingPage = ({ 
   user, 
