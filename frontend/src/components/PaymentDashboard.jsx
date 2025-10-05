@@ -135,7 +135,7 @@ const PaymentDashboard = ({ user }) => {
                 <Bell className="w-4 h-4 mr-2" />
                 Notifications
               </Button>
-              <Button variant="outline" size="sm" onClick={onLogout}>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
                 Sign Out
               </Button>
             </div>
