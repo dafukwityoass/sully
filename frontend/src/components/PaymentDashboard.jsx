@@ -193,9 +193,9 @@ const PaymentDashboard = ({ user }) => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-green-600">
-                    {formatCurrency(userTransactions.reduce((sum, txn) => sum + txn.amount, 0))}
+                    {formatCurrency(dashboardMetrics.monthly_total)}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">{userTransactions.length} payments made</p>
+                  <p className="text-xs text-gray-500 mt-1">{transactions.length} payments made</p>
                 </CardContent>
               </Card>
 
