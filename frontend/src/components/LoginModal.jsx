@@ -5,7 +5,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react';
-import { mockUsers } from '../data/mockData';
+import { useAuth } from '../contexts/AuthContext';
 
 const LoginModal = ({ isOpen, onClose, onLogin }) => {
   const [activeTab, setActiveTab] = useState('login');
