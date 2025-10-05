@@ -273,41 +273,52 @@ const PaymentDashboard = ({ user }) => {
             </div>
 
             <div className="grid gap-4">
-              {userBills.map((bill) => (
-                <Card key={bill.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-                          {bill.billerName.charAt(0)}
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-semibold text-gray-800">{bill.billerName}</h3>
-                          <p className="text-gray-600">{bill.description}</p>
-                          <p className="text-sm text-gray-500">Account: {bill.accountNumber}</p>
-                          <p className="text-sm text-gray-500">Due: {formatDate(bill.dueDate)}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-2xl font-bold text-gray-800 mb-2">{formatCurrency(bill.amount)}</div>
-                        <Badge className={getStatusColor(bill.status)}>
-                          {bill.status.toUpperCase()}
-                        </Badge>
-                        {bill.status === 'pending' && (
-                          <div className="mt-3 space-x-2">
-                            <Button size="sm" onClick={() => handlePayBill(bill)}>
-                              Pay Now
-                            </Button>
-                            <Button variant="outline" size="sm">
-                              <Eye className="w-4 h-4" />
-                            </Button>
+              {loading ? (
+                <div className="flex justify-center items-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin" />
+                </div>
+              ) : (
+                bills.map((bill) => (
+                  <Card key={bill.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                            {bill.biller_name.charAt(0)}
                           </div>
-                        )}
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-800">{bill.biller_name}</h3>
+                            <p className="text-gray-600">{bill.description}</p>
+                            <p className="text-sm text-gray-500">Account: {bill.account_number}</p>
+                            <p className="text-sm text-gray-500">Due: {formatDate(bill.due_date)}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-gray-800 mb-2">{formatCurrency(bill.amount)}</div>
+                          <Badge className={getStatusColor(bill.status)}>
+                            {bill.status.toUpperCase()}
+                          </Badge>
+                          {bill.status === 'pending' && (
+                            <div className="mt-3 space-x-2">
+                              <Button size="sm" onClick={() => handlePayBill(bill)}>
+                                Pay Now
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+              {!loading && bills.length === 0 && (
+                <div className="text-center py-8 text-gray-500">
+                  No bills found. Add a biller to get started.
+                </div>
+              )}
             </div>
           </TabsContent>
 
