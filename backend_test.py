@@ -115,8 +115,10 @@ class PaymentusAPITester:
         print("\n🔐 Testing Authentication System...")
         
         # Test user registration with valid data
+        import time
+        unique_email = f"sarah.johnson.{int(time.time())}@example.com"
         register_data = {
-            "email": "sarah.johnson@example.com",
+            "email": unique_email,
             "password": "SecurePass123!",
             "name": "Sarah Johnson",
             "phone": "+1-555-0123"
