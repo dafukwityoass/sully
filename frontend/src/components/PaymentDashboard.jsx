@@ -402,39 +402,51 @@ const PaymentDashboard = ({ user }) => {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              {userPaymentMethods.map((method) => (
-                <Card key={method.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-                          <CreditCard className="w-6 h-6 text-white" />
+              {loading ? (
+                <div className="col-span-2 flex justify-center items-center py-8">
+                  <Loader2 className="w-8 h-8 animate-spin" />
+                </div>
+              ) : (
+                paymentMethods.map((method) => (
+                  <Card key={method.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <CreditCard className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-800">
+                              {method.type === 'credit_card' ? `${method.brand || 'Card'} ****${method.last4}` :
+                               method.type === 'bank_account' ? `${method.bank_name || 'Bank'} ****${method.last4}` :
+                               method.type === 'bitcoin' ? `Bitcoin: ${method.bitcoin_address?.slice(0, 12)}...` :
+                               'Payment Method'}
+                            </h3>
+                            <p className="text-sm text-gray-600 capitalize">
+                              {method.type.replace('_', ' ')}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-800">
-                            {method.type === 'credit_card' ? `${method.brand} ****${method.last4}` :
-                             method.type === 'bank_account' ? `${method.bankName} ****${method.last4}` :
-                             method.email}
-                          </h3>
-                          <p className="text-sm text-gray-600 capitalize">
-                            {method.type.replace('_', ' ')}
-                          </p>
-                        </div>
+                        {method.is_default && (
+                          <Badge className="bg-green-100 text-green-800">Default</Badge>
+                        )}
                       </div>
-                      {method.isDefault && (
-                        <Badge className="bg-green-100 text-green-800">Default</Badge>
-                      )}
-                    </div>
-                    <div className="flex space-x-2">
-                      <Button variant="outline" size="sm">Edit</Button>
-                      <Button variant="outline" size="sm">Remove</Button>
-                      {!method.isDefault && (
-                        <Button size="sm">Set as Default</Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <div className="flex space-x-2">
+                        <Button variant="outline" size="sm">Edit</Button>
+                        <Button variant="outline" size="sm">Remove</Button>
+                        {!method.is_default && (
+                          <Button size="sm">Set as Default</Button>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+              {!loading && paymentMethods.length === 0 && (
+                <div className="col-span-2 text-center py-8 text-gray-500">
+                  No payment methods found. Add one to get started.
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>
