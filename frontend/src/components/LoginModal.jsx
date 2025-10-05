@@ -130,25 +130,27 @@ const LoginModal = ({ isOpen, onClose }) => {
 
             {/* Quick Login Options */}
             <div className="space-y-2">
-              <p className="text-sm text-gray-600 text-center">Quick login for demo:</p>
+              <p className="text-sm text-gray-600 text-center">Demo accounts (click to test):</p>
               <div className="space-y-2">
                 <Button
                   variant="outline"
                   size="sm"
                   className="w-full text-left justify-start"
-                  onClick={() => handleQuickLogin('john.doe@email.com')}
+                  onClick={() => handleQuickLogin('demo@paymentus.com', 'demo123')}
+                  disabled={loading}
                 >
                   <User className="w-4 h-4 mr-2" />
-                  John Doe (john.doe@email.com)
+                  Demo User (demo@paymentus.com)
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   className="w-full text-left justify-start"
-                  onClick={() => handleQuickLogin('jane.smith@email.com')}
+                  onClick={() => handleQuickLogin('test@paymentus.com', 'test123')}
+                  disabled={loading}
                 >
                   <User className="w-4 h-4 mr-2" />
-                  Jane Smith (jane.smith@email.com)
+                  Test User (test@paymentus.com)
                 </Button>
               </div>
             </div>
