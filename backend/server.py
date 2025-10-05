@@ -214,7 +214,7 @@ async def root():
     return {"message": "Paymentus Clone API", "version": "1.0.0"}
 
 @api_router.get("/status")
-async def status():
+async def get_status():
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
 
 # Authentication routes
