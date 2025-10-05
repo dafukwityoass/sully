@@ -79,7 +79,7 @@ class BillCreate(BaseModel):
     account_number: str
     amount: float = Field(..., gt=0)
     due_date: datetime
-    bill_type: str = Field(..., regex="^(utility|telecom|insurance|government)$")
+    bill_type: str = Field(..., pattern="^(utility|telecom|insurance|government)$")
     description: Optional[str] = None
 
 class Bill(BaseModel):
