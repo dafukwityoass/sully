@@ -162,7 +162,7 @@ class PaymentusAPITester:
         
         # Test login with incorrect credentials
         wrong_login_data = {
-            "email": "sarah.johnson@example.com",
+            "email": unique_email,
             "password": "WrongPassword"
         }
         
