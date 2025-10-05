@@ -404,12 +404,7 @@ class PaymentusAPITester:
             return
         
         # Test Lightning invoice creation
-        invoice_data = {
-            "amount_usd": 25.50,
-            "memo": "Test Lightning payment for utility bill"
-        }
-        
-        success, response, error = self.make_request("POST", "/lightning/invoice", invoice_data)
+        success, response, error = self.make_request("POST", "/lightning/invoice?amount_usd=25.50&memo=Test Lightning payment for utility bill")
         if success:
             data = response.json()
             if data.get("payment_hash") and data.get("payment_request"):
