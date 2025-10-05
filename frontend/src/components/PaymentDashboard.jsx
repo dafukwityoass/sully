@@ -19,17 +19,54 @@ import { useAuth } from '../contexts/AuthContext';
 import { billsAPI, paymentsAPI, paymentMethodsAPI, dashboardAPI } from '../services/api';
 import { useToast } from '../hooks/use-toast';
 
-const PaymentDashboard = ({ user, onLogout }) => {
+const PaymentDashboard = ({ user }) => {
+  const { logout } = useAuth();
+  const { toast } = useToast();
   const [selectedBill, setSelectedBill] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
+  const [loading, setLoading] = useState(true);
+  const [bills, setBills] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const [dashboardMetrics, setDashboardMetrics] = useState({
+    total_due: 0,
+    next_due_date: null,
+    monthly_total: 0,
+    method_count: 0,
+    recent_transactions: []
+  });
 
-  const userBills = mockBills.filter(bill => bill.userId === user?.id);
-  const userTransactions = mockTransactions.filter(txn => txn.userId === user?.id);
-  const userPaymentMethods = paymentMethods.filter(pm => pm.userId === user?.id);
+  useEffect(() => {
+    loadDashboardData();
+  }, []);
 
-  const totalDue = userBills
-    .filter(bill => bill.status === 'pending')
-    .reduce((sum, bill) => sum + bill.amount, 0);
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      const [billsData, transactionsData, methodsData, metricsData] = await Promise.all([
+        billsAPI.getBills(),
+        paymentsAPI.getPaymentHistory(),
+        paymentMethodsAPI.getPaymentMethods(),
+        dashboardAPI.getMetrics()
+      ]);
+      
+      setBills(billsData);
+      setTransactions(transactionsData);
+      setPaymentMethods(methodsData);
+      setDashboardMetrics(metricsData);
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load dashboard data. Please refresh the page.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const totalDue = dashboardMetrics.total_due;
 
   const formatCurrency = (amount) => `$${amount.toFixed(2)}`;
   const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString();
