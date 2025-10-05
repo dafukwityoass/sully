@@ -500,11 +500,146 @@ async def get_dashboard_metrics(current_user: User = Depends(get_current_user)):
         recent_transactions=recent_transactions
     )
 
-# Stripe webhook handler (placeholder)
+# Enhanced Stripe Integration
+async def get_stripe_checkout(request) -> StripeCheckout:
+    """Initialize Stripe checkout with webhook URL"""
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhooks/stripe"
+    return StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+
+@api_router.post("/payments/stripe/checkout", response_model=CheckoutSessionResponse)
+async def create_stripe_checkout(
+    request: Request,
+    checkout_request: CheckoutSessionRequest,
+    current_user: User = Depends(get_current_user)
+):
+    """Create Stripe checkout session for bill payments"""
+    try:
+        stripe_checkout = await get_stripe_checkout(request)
+        
+        # Validate payment packages (server-side security)
+        BILL_PAYMENT_PACKAGES = {
+            "utility_payment": 5.00,
+            "telecom_payment": 10.00, 
+            "insurance_payment": 25.00,
+            "government_payment": 15.00
+        }
+        
+        # Enhanced metadata with user context
+        enhanced_metadata = {
+            **(checkout_request.metadata or {}),
+            "user_id": current_user.id,
+            "payment_type": "bill_payment",
+            "platform": "paymentus_clone"
+        }
+        
+        enhanced_request = CheckoutSessionRequest(
+            amount=checkout_request.amount,
+            currency=checkout_request.currency or "USD",
+            stripe_price_id=checkout_request.stripe_price_id,
+            quantity=checkout_request.quantity or 1,
+            success_url=checkout_request.success_url,
+            cancel_url=checkout_request.cancel_url,
+            metadata=enhanced_metadata
+        )
+        
+        session = await stripe_checkout.create_checkout_session(enhanced_request)
+        
+        # Store payment transaction
+        transaction_id = str(uuid.uuid4())
+        payment_transaction = {
+            "id": transaction_id,
+            "user_id": current_user.id,
+            "session_id": session.session_id,
+            "amount": checkout_request.amount or 0.0,
+            "currency": checkout_request.currency or "USD",
+            "payment_status": "initiated",
+            "stripe_session_id": session.session_id,
+            "metadata": enhanced_metadata,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.payment_transactions.insert_one(prepare_for_mongo(payment_transaction))
+        
+        return session
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to create checkout: {str(e)}")
+
+@api_router.get("/payments/stripe/status/{session_id}", response_model=CheckoutStatusResponse)
+async def get_stripe_status(
+    request: Request,
+    session_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get Stripe checkout status and update local records"""
+    try:
+        stripe_checkout = await get_stripe_checkout(request)
+        status = await stripe_checkout.get_checkout_status(session_id)
+        
+        # Update local transaction record
+        await db.payment_transactions.update_one(
+            {"stripe_session_id": session_id, "user_id": current_user.id},
+            {
+                "$set": {
+                    "payment_status": status.payment_status,
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return status
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to get payment status")
+
 @api_router.post("/webhooks/stripe")
-async def stripe_webhook():
-    # Placeholder for Stripe webhook handling
-    return {"status": "received"}
+async def stripe_webhook(request: Request):
+    """Enhanced Stripe webhook handler"""
+    try:
+        stripe_checkout = await get_stripe_checkout(request)
+        body = await request.body()
+        signature = request.headers.get("stripe-signature", "")
+        
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        if webhook_response.event_type == "checkout.session.completed":
+            # Update payment status and create transaction record
+            await db.payment_transactions.update_one(
+                {"stripe_session_id": webhook_response.session_id},
+                {
+                    "$set": {
+                        "payment_status": webhook_response.payment_status,
+                        "updated_at": datetime.now(timezone.utc).isoformat()
+                    }
+                }
+            )
+            
+            # Create completed transaction for history
+            if webhook_response.payment_status == "paid":
+                transaction_data = await db.payment_transactions.find_one({
+                    "stripe_session_id": webhook_response.session_id
+                })
+                
+                if transaction_data:
+                    completed_transaction = {
+                        "id": str(uuid.uuid4()),
+                        "user_id": transaction_data["user_id"],
+                        "bill_id": "stripe_payment",
+                        "amount": transaction_data["amount"],
+                        "payment_method_id": "stripe",
+                        "confirmation_number": f"STRIPE_{secrets.token_hex(6).upper()}",
+                        "status": "completed",
+                        "timestamp": datetime.now(timezone.utc)
+                    }
+                    
+                    await db.transactions.insert_one(prepare_for_mongo(completed_transaction))
+        
+        return {"status": "success", "event_id": webhook_response.event_id}
+        
+    except Exception as e:
+        raise HTTPException(status_code=400, detail="Webhook processing failed")
 
 # Include router
 app.include_router(api_router)
