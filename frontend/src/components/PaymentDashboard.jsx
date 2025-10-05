@@ -165,7 +165,7 @@ const PaymentDashboard = ({ user }) => {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold text-red-600">{formatCurrency(totalDue)}</div>
-                  <p className="text-xs text-gray-500 mt-1">{userBills.filter(b => b.status === 'pending').length} pending bills</p>
+                  <p className="text-xs text-gray-500 mt-1">{bills.filter(b => b.status === 'pending').length} pending bills</p>
                 </CardContent>
               </Card>
 
