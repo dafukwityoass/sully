@@ -229,3 +229,5 @@ agent_communication:
     message: "Completed backend implementation with comprehensive API endpoints for authentication, bills management, payment methods, Lightning Network integration, payment processing, and dashboard analytics. All endpoints follow the contracts.md specification. Ready for backend testing to verify functionality."
   - agent: "testing"
     message: "Comprehensive backend testing completed successfully. Fixed critical bcrypt password hashing issue by switching to pbkdf2_sha256. All 27 backend tests passing including: authentication (9 tests), bills management (8 tests), payment methods (5 tests), payment processing (2 tests), Lightning Network (2 tests), and dashboard analytics (1 test). Backend API is fully functional and ready for frontend integration."
+  - agent: "testing"
+    message: "Starting comprehensive frontend integration testing. Frontend has been fully integrated with backend APIs - no longer using mock data. Will test authentication flow, dashboard functionality, bills management, payment processing, and Lightning Network integration through the UI."
