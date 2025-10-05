@@ -145,7 +145,7 @@ class PaymentusAPITester:
         
         # Test login with correct credentials
         login_data = {
-            "email": "sarah.johnson@example.com",
+            "email": unique_email,
             "password": "SecurePass123!"
         }
         
