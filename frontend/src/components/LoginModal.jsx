@@ -246,9 +246,9 @@ const LoginModal = ({ isOpen, onClose }) => {
               <Button 
                 type="submit" 
                 className="w-full bg-[#4285f4] hover:bg-[#3367d6]"
-                disabled={isLoading}
+                disabled={loading}
               >
-                {isLoading ? 'Creating Account...' : 'Create Account'}
+                {loading ? 'Creating Account...' : 'Create Account'}
               </Button>
             </form>
 
