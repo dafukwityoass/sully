@@ -122,9 +122,9 @@ const LoginModal = ({ isOpen, onClose }) => {
               <Button 
                 type="submit" 
                 className="w-full bg-[#1a2f4b] hover:bg-[#2d5aa0]"
-                disabled={isLoading}
+                disabled={loading}
               >
-                {isLoading ? 'Signing In...' : 'Sign In'}
+                {loading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
 
